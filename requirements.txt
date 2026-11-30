@@ -1,1 +1,7 @@
-streamlit 
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit==1.67.0
+Pillow==13.0.0
+torch==2.12.1+cpu ; platform_system == "Linux"
+torchvision==0.27.1+cpu ; platform_system == "Linux"
+torch==2.12.1 ; platform_system != "Linux"
+torchvision==0.27.1 ; platform_system != "Linux"
