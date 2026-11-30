@@ -8,9 +8,11 @@ from PIL import Image, ImageOps
 import streamlit as st
 import torch
 
+from train_detector import build_detector
 from train_gtsrb import CLASSES, IMAGE_SIZE, TrafficSignCNN, preprocessing
 
 CHECKPOINT = Path(__file__).resolve().parent / "models" / "gtsrb_classifier.pt"
+PILOT_CHECKPOINT = CHECKPOINT.with_name("gtsrb_benign_detector.pt")
 MAX_IMAGE_PIXELS = 12_000_000
 SIGN_NAMES = (
     "Speed limit (20 km/h)", "Speed limit (30 km/h)", "Speed limit (50 km/h)",
@@ -81,6 +83,42 @@ def gradcam_overlay(model, image, preview, class_id):
     return Image.composite(colour, preview, mask)
 
 
+@st.cache_resource
+def load_pilot_detector():
+    checkpoint = torch.load(PILOT_CHECKPOINT, map_location="cpu", weights_only=True)
+    threshold = float(checkpoint["threshold"])
+    if checkpoint["image_size"] != IMAGE_SIZE or not 0 <= threshold <= 1:
+        raise ValueError("Unexpected pilot detector checkpoint metadata.")
+    model = build_detector()
+    model.load_state_dict(checkpoint["weights"], strict=True)
+    return model.eval(), threshold
+
+
+@torch.inference_mode()
+def pilot_score(model, image):
+    tensor = preprocessing()(image).unsqueeze(0)
+    return model(tensor).reshape(()).sigmoid().item()
+
+
+def show_pilot_result(image):
+    st.subheader("Experimental edit check")
+    st.caption("This CNN was tested on brightness and blur edits only.")
+    try:
+        model, threshold = load_pilot_detector()
+    except (OSError, ValueError, TypeError, RuntimeError, KeyError, EOFError, BadZipFile):
+        st.warning("The pilot detector couldn’t be loaded. The classifier result is shown above.")
+        return
+
+    score = pilot_score(model, image)
+    if score > threshold:
+        st.warning("Flagged for review by the pilot detector.")
+    else:
+        st.info("Below the pilot alert threshold.")
+    st.caption(f"Detector score {score:.3f} · Alert threshold {threshold:.3f}")
+    st.caption("On the held-out pilot, the detector caught 15.81% of edited images "
+               "and flagged 6.63% of original images.")
+
+
 def main():
     st.set_page_config(page_title="Traffic Sign Recognition")
     st.title("Traffic Sign Recognition")
@@ -127,7 +165,8 @@ def main():
     with st.expander("Other predictions"):
         for alternative, value in predictions[1:]:
             st.write(f"{SIGN_NAMES[alternative]} · {value:.1%}")
-    st.caption("Classifier preview for cropped GTSRB signs. Detector alerts are pending.")
+    st.divider()
+    show_pilot_result(image)
 
 
 if __name__ == "__main__":

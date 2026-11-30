@@ -8,7 +8,9 @@ The app accepts a cropped GTSRB traffic-sign image in JPEG or PNG format and dis
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-The Streamlit Community Cloud deployment uses CPU PyTorch on Python 3.12. The detector experiments run separately. The deployment bundle includes one inference checkpoint. The `data/` and `checkpoints/` directories remain ignored.
+The Streamlit Community Cloud deployment uses CPU PyTorch on Python 3.12. The detector experiments run separately. The deployment bundle includes the classifier and the CNN trained for the brightness and blur pilot. The `data/` and `checkpoints/` directories remain ignored.
+
+The app displays the pilot detector score and its saved validation threshold separately from the sign prediction. The held-out pilot recall was 15.81% and its original-image false-positive rate was 6.63%. Adversarial-attack performance remains unmeasured.
 
 ## Stage 3: clean GTSRB classifier
 
