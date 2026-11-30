@@ -1,7 +1,7 @@
 # CNN-Based-Framework-for-Detecting-Adversarial-Perturbations
 ## Streamlit classifier demo
 
-The app accepts a cropped GTSRB traffic-sign image in JPEG or PNG format and displays the predicted class and model scores. It loads the evaluated Stage 3 checkpoint from `models/gtsrb_classifier.pt`. The classifier achieved 98.69% accuracy on the official GTSRB test set. Scores shown for individual uploads are uncalibrated softmax outputs.
+The app accepts a cropped GTSRB traffic-sign image in JPEG or PNG format and displays the predicted class and model scores. It loads the evaluated Stage 3 checkpoint from `models/gtsrb_classifier.pt`. The classifier achieved 98.69% accuracy on the official GTSRB test set. Scores shown for individual uploads are uncalibrated softmax outputs. The optional Grad-CAM overlay highlights positive contributions to the predicted class using the last convolutional block. The app displays it beside the uploaded crop. [Grad-CAM reference](https://arxiv.org/abs/1610.02391).
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
